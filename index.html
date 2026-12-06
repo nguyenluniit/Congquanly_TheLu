@@ -49,6 +49,14 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#17303a,transp
 .kt.bad b{color:#ff7a7a}
 .bar{height:5px;border-radius:5px;background:var(--line);margin-top:6px;overflow:hidden}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac2),var(--ac))}
+.bl{margin-top:10px}.bl h3{font-size:.8rem;margin:0 0 6px;color:var(--mut);font-weight:600}
+.br{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr 46px;gap:8px;align-items:center;font-size:.74rem;margin:5px 0}
+.br span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.br em{font-style:normal;text-align:right;color:var(--ac)}
+.br .bar{margin:0;height:8px}
+.tp{display:flex;align-items:center;gap:8px;font-size:.85rem;margin:5px 0}
+.tp b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ac);color:#06281a;display:flex;align-items:center;justify-content:center;font-size:.75rem}
+.tp span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tp em{font-style:normal;color:var(--ac)}
+.kt u{display:block;text-decoration:none;color:var(--ac2);font-size:.68rem;margin-top:2px}
 .nt{margin-top:8px;font-size:.76rem;color:var(--mut);line-height:1.35}
 .err{color:#ffb454;font-size:.82rem;padding:8px}
 .ok{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:6px}
@@ -86,40 +94,38 @@ const CFG = {
   refreshSec: 60,          // tự cập nhật số liệu mỗi N giây
   tz: 7                    // múi giờ (Campuchia/Việt Nam = 7)
 };
-// id = đoạn giữa /d/ và /edit. gid = số sau gid= (tab Dashboard cần đọc).
-// k = các chỉ số trọng tâm: l = nhãn ô trong sheet (tự dò theo chữ, không phụ thuộc vị trí ô),
-//   d = "down" (giá trị ngay dưới nhãn) | "right" (ô bên phải) | "join" | "self" (cả ô là câu chữ),
-//   t = tên hiển thị, pct = vẽ thanh %, risk = tô đỏ nếu "cao", note = hiện dạng dòng ghi chú, sw = nhãn bắt đầu bằng.
+// id = đoạn giữa /d/ và /edit. gid = số sau gid= (tab cần đọc). Mỗi chỉ số trong k có thể có g = gid tab khác.
+// Kiểu chỉ số: {l:nhãn, d:"down"|"right"|"self"|"join"} · {row:"tên dòng",c:cột} · {ext:"max"|"min",rx,nc,c}
+//   {agg:"min"|"max",rx,c,fc,ex:[...]} · {bars:1,nc,c,need} · {top:3,nc,c} · re = regex lấy số trong câu chữ
 const SHEETS = [
   {name:"Năng suất vườn cây", icon:"📈", id:"1YHpvaA7qZQRSkKgoBe5RgQ8zLhdkFcqUzdAdFvBkr8k", gid:"608511620", k:[
-    {l:"SỐ LÔ",d:"down",t:"Số lô"},
-    {l:"DIỆN TÍCH (ha)",d:"down",t:"Diện tích (ha)"},
-    {l:"SẢN LƯỢNG KỲ (tấn)",d:"down",t:"Sản lượng (tấn)"},
-    {l:"NĂNG SUẤT (kg/ha)",d:"down",t:"Năng suất (kg/ha)"},
-    {l:"NS BÌNH QUÂN (kg/cây)",d:"down",t:"NS bình quân (kg/cây)"},
+    {row:"NT 1",c:8,t:"NS Tổ 1 (kg/ha)"},
+    {row:"NT 2",c:8,t:"NS Tổ 2 (kg/ha)"},
+    {row:"NT 3",c:8,t:"NS Tổ 3 (kg/ha)"},
+    {row:"TỔNG CÔNG TY",c:8,t:"NS toàn công ty (kg/ha)"},
+    {ext:"max",rx:"^Đội \\d+$",nc:1,c:8,t:"Đội cao nhất (kg/ha)"},
+    {ext:"min",rx:"^Đội \\d+$",nc:1,c:8,t:"Đội thấp nhất (kg/ha)"},
     {l:"Số liệu:",sw:1,d:"self",note:1}]},
   {name:"Kỹ thuật cạo", icon:"🌿", id:"1-ShEPvGvo11T9tGLH5NI8XyyFEHjMQiiwuwonpwR8JM", gid:"2054664885", k:[
-    {l:"Lượt CN kiểm tra",d:"down",t:"Lượt CN kiểm tra"},
-    {l:"BQ vết phạm/cây",d:"down",t:"Vết phạm/cây"},
+    {l:"Xuất sắc",d:"down",t:"Xuất sắc",pct:1},
+    {l:"Giỏi",d:"down",t:"Giỏi",pct:1},
+    {l:"Khá",d:"down",t:"Khá",pct:1},
+    {l:"Trung bình",d:"down",t:"Trung bình",pct:1},
+    {l:"Yếu",d:"down",t:"Yếu",pct:1},
+    {l:"BQ vết phạm/cây",d:"down",t:"Tỷ lệ vết phạm (vết/cây)"},
+    {l:"Lệch miệng cạo",d:"down",t:"Lệch miệng cạo"},
     {l:"Góc không vuông",d:"down",t:"Góc không vuông"},
-    {l:"Xuất sắc",d:"down",t:"Tay nghề xuất sắc",pct:1},
-    {l:"Giỏi",d:"down",t:"Tay nghề giỏi",pct:1},
-    {l:"Khá",d:"down",t:"Tay nghề khá",pct:1},
-    {l:"▶ Đội cần chú ý",sw:1,d:"self",note:1}]},
+    {l:"Đang xem:",sw:1,d:"self",note:1}]},
   {name:"Thi đua sản lượng Q4", icon:"🏆", id:"1CT87EqKFfhnUux2uquuRtcIeXs6ZngkExkCQyNLYobE", gid:"1618015065", k:[
-    {l:"KH NĂM GIAO LẠI (TẤN)",d:"down",t:"KH năm (tấn)"},
-    {l:"ĐÃ THỰC HIỆN LŨY KẾ CẢ NĂM (TẤN)",d:"down",t:"Đã thực hiện (tấn)"},
-    {l:"% HOÀN THÀNH KH NĂM",d:"down",t:"% hoàn thành",pct:1},
-    {l:"CẦN LÀM MỖI NGÀY (TẤN/NGÀY)",d:"down",t:"Cần làm/ngày (tấn)"},
-    {l:"BÌNH QUÂN THỰC TẾ (TẤN/NGÀY)",d:"down",t:"Thực tế/ngày (tấn)"},
-    {l:"MỨC NGUY CƠ CHUNG",d:"down",t:"Mức nguy cơ",risk:1},
+    {l:"ĐÃ THỰC HIỆN LŨY KẾ CẢ NĂM (TẤN)",d:"down",t:"Sản lượng lũy kế (tấn)"},
+    {l:"% HOÀN THÀNH KH NĂM",d:"down",t:"% so với kế hoạch",pct:1},
+    {ext:"max",rx:"^Đội \\d+$",nc:1,c:4,t:"Đội cao nhất (% KH)"},
+    {ext:"min",rx:"^Đội \\d+$",nc:1,c:4,t:"Đội thấp nhất (% KH)"},
     {l:"Số liệu đến ngày",sw:1,d:"self",note:1}]},
   {name:"Tiến độ vườn cây 2027", icon:"📋", id:"1YeA43bCMrhC8AclMdnKUaHOjWOosKyhZoItDoBJjPQs", gid:"2021205757", k:[
     {l:"TIẾN ĐỘ BÌNH QUÂN CÁC CÔNG VIỆC",d:"right",t:"Tiến độ bình quân",pct:1},
-    {l:"NỘI DUNG: PHÒNG CHỐNG CHÁY",d:"right",t:"Phòng chống cháy",pct:1},
-    {l:"NỘI DUNG: TRANG BỊ VẬT TƯ VƯỜN CÂY",d:"right",t:"Trang bị vật tư",pct:1},
-    {l:"NỘI DUNG: CHĂM SÓC VƯỜN CÂY",d:"right",t:"Chăm sóc vườn cây",pct:1},
-    {l:"Số liệu ghi nhận đến ngày:",d:"right",t:"Số liệu đến ngày"}]},
+    {l:"Số liệu ghi nhận đến ngày:",d:"right",t:"Số liệu đến ngày"},
+    {bars:1,nc:1,c:6,need:2,t:"Tỷ lệ thực hiện các công việc"}]},
   {name:"Người vi phạm", icon:"🛡️", id:"1B9hJS00nzA6tDuzMnikM7Nz9W-eQc4LXL_KPq1CSAf4", gid:"1878887744", k:[
     {l:"TỔNG SỐ VỤ VI PHẠM",d:"down",t:"Số vụ vi phạm"},
     {l:"SỐ NGƯỜI VI PHẠM",d:"down",t:"Số người vi phạm"},
@@ -128,13 +134,14 @@ const SHEETS = [
     {l:"KỲ BÁO CÁO ĐANG XEM",d:"down",note:1}]},
   {name:"Đoàn viên Công đoàn", icon:"👥", id:"1Imx4JClbyUg_yI4ZEDQv-HmYEFyno8txGqH9b8Zgtrg", gid:"913240027", k:[
     {l:"Tổng số",d:"right",t:"Tổng đoàn viên"},
-    {l:"Nam",d:"right",t:"Nam"},
     {l:"Nữ",d:"right",t:"Nữ"},
-    {l:"Tỷ lệ nữ",d:"right",t:"Tỷ lệ nữ"},
     {l:"Đảng viên",d:"right",t:"Đảng viên"},
-    {l:"Tuổi trung bình",d:"right",t:"Tuổi trung bình"}]},
+    {agg:"min",g:"648829051",rx:"^DV\\d+",c:4,fc:22,ex:["Đã chuyển đi","Đã nghỉ"],t:"Tuổi nhỏ nhất"},
+    {agg:"max",g:"648829051",rx:"^DV\\d+",c:4,fc:22,ex:["Đã chuyển đi","Đã nghỉ"],t:"Tuổi lớn nhất"}]},
   {name:"Thi đua 8A4", icon:"🏅", id:"1Zf1-2FLF5jj58KmXKhXnIh9y3F7hrP3PoButbNUS_8o", gid:"1988147266", k:[
-    {l:"Điểm thi đua",d:"down",t:"Điểm cao nhất"},
+    {l:"Sĩ số đang học",sw:1,d:"self",g:"1007335497",re:"(\\d+)\\s*học sinh",t:"Tổng học sinh"},
+    {l:"Sĩ số đang học",sw:1,d:"self",g:"1007335497",re:"Nữ:\\s*(\\d+)",t:"Học sinh nữ"},
+    {top:3,nc:1,c:4,t:"Top 3 xếp hạng thi đua"},
     {l:"Kỳ theo dõi từ ngày",d:"join",note:1}]}
 ];
 /* ======================================================= */
@@ -214,24 +221,47 @@ function pick(rows,k){const p=find(rows,k);if(!p)return null;const[r,c]=p;
   if(k.d==="self")return nz(rows[r][c]).replace(/^▶\s*/,"");
   if(k.d==="right"||k.d==="join"){const a=rows[r].slice(c+1).map(nz).filter(Boolean);return k.d==="join"?a.join(" "):(a[0]??null)}
   for(let i=1;i<=3;i++){const v=nz((rows[r+i]||[])[c]);if(v)return v}return null}
-function tile(k,v){
-  const n=parseFloat(String(v).replace(/\./g,"").replace(",","."));
+const pn=v=>parseFloat(String(v).replace(/\./g,"").replace(",","."));
+function data(rows,k){
+  if(k.row){const r=rows.find(x=>nm(x[1])===nm(k.row));return r&&nz(r[k.c])?[nz(r[k.c])]:null}
+  if(k.ext){const rx=new RegExp(k.rx);let best=null;
+    rows.forEach(r=>{if(!rx.test(nz(r[k.nc])))return;const n=pn(r[k.c]);if(isNaN(n))return;
+      if(!best||(k.ext==="max"?n>best.n:n<best.n))best={n,v:nz(r[k.c]),s:nz(r[k.nc])}});
+    return best?[best.v,best.s]:null}
+  if(k.agg){const rx=new RegExp(k.rx),a=[];
+    rows.forEach(r=>{if(!rx.test(nz(r[0])))return;if(k.ex&&k.ex.includes(nz(r[k.fc])))return;const n=pn(r[k.c]);if(!isNaN(n))a.push(n)});
+    return a.length?[String(k.agg==="max"?Math.max(...a):Math.min(...a))]:null}
+  const v=pick(rows,k);if(v==null)return null;
+  if(k.re){const m=v.match(new RegExp(k.re));return m?[m[1]]:null}
+  return [v]}
+function tile(k,d){
+  const n=pn(d[0]);
   const bar=k.pct&&!isNaN(n)?`<div class="bar"><i style="width:${Math.max(0,Math.min(100,n))}%"></i></div>`:"";
-  return `<div class="kt ${k.risk&&/cao/i.test(v)?"bad":""}"><small>${esc(k.t)}</small><b>${esc(v)}</b>${bar}</div>`}
+  return `<div class="kt ${k.risk&&/cao/i.test(d[0])?"bad":""}"><small>${esc(k.t)}</small><b>${esc(d[0])}</b>${d[1]?`<u>${esc(d[1])}</u>`:""}${bar}</div>`}
+function bars(rows,k){
+  const l=rows.filter(r=>/^\d+$/.test(nz(r[0]))&&nz(r[k.nc])&&(!k.need||nz(r[k.need])));
+  if(!l.length)return"";
+  return `<div class="bl"><h3>${esc(k.t)}</h3>${l.map(r=>{const v=nz(r[k.c]),n=pn(v)||0;
+    return `<div class="br"><span>${esc(nz(r[k.nc]))}</span><div class="bar"><i style="width:${Math.min(100,n)}%"></i></div><em>${esc(v==="-"?"0%":v)}</em></div>`}).join("")}</div>`}
+function top(rows,k){
+  const l=rows.filter(r=>/^\d+$/.test(nz(r[0]))&&nz(r[k.nc])).slice(0,k.top);
+  if(!l.length)return"";
+  return `<div class="bl"><h3>${esc(k.t)}</h3>${l.map(r=>`<div class="tp"><b>${esc(nz(r[0]))}</b><span>${esc(nz(r[k.nc]))}</span><em>${esc(nz(r[k.c]))} điểm</em></div>`).join("")}</div>`}
 function box(s,i){return `<div class="card"><div class="dh"><b>${s.icon} ${esc(s.name)}</b><a href="${url(s)}" target="_blank" rel="noopener">Mở liên kết ↗</a></div><div id="t${i}"><div class="err">Đang tải…</div></div></div>`}
 $("data").innerHTML=SHEETS.map(box).join("");
 async function load(s,i){
-  const el=$("t"+i);
-  try{
-    const r=await fetch(`https://docs.google.com/spreadsheets/d/${s.id}/gviz/tq?tqx=out:csv&headers=0&gid=${s.gid}&_=${Date.now()}`,{cache:"no-store"});
-    if(!r.ok)throw 0;
-    const rows=csv(await r.text());
-    const tl=s.k.filter(k=>!k.note).map(k=>{const v=pick(rows,k);return v==null?"":tile(k,v)}).join("");
-    const nt=s.k.filter(k=>k.note).map(k=>pick(rows,k)).filter(Boolean).map(x=>`<div class="nt">${esc(x)}</div>`).join("");
-    if(!tl&&!nt)throw 0;
-    el.innerHTML=(tl?`<div class="kp">${tl}</div>`:"")+nt;return true;
-  }catch(e){
-    el.innerHTML=`<div class="err">Không đọc được dữ liệu. Vào Google Sheet → Chia sẻ → "Bất kỳ ai có đường liên kết" → Người xem.</div>`;return false}
+  const el=$("t"+i),cache={};
+  const get=g=>cache[g]||(cache[g]=fetch(`https://docs.google.com/spreadsheets/d/${s.id}/gviz/tq?tqx=out:csv&headers=0&gid=${g}&_=${Date.now()}`,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(csv));
+  let tl="",bl="",nt="";
+  for(const k of s.k){
+    try{const rows=await get(k.g||s.gid);
+      if(k.bars)bl+=bars(rows,k);else if(k.top)bl+=top(rows,k);
+      else{const d=data(rows,k);if(!d)continue;
+        if(k.note)nt+=`<div class="nt">${esc(d[0])}</div>`;else tl+=tile(k,d)}
+    }catch(e){}
+  }
+  if(!tl&&!bl&&!nt){el.innerHTML=`<div class="err">Không đọc được dữ liệu. Vào Google Sheet → Chia sẻ → "Bất kỳ ai có đường liên kết" → Người xem.</div>`;return false}
+  el.innerHTML=(tl?`<div class="kp">${tl}</div>`:"")+bl+nt;return true;
 }
 async function loadAll(){
   const r=await Promise.all(SHEETS.map(load));
