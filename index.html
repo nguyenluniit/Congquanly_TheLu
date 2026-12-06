@@ -88,6 +88,7 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#17303a,transp
 <div class="data" id="data"></div>
 
 <script>
+(function(){
 /* ============ CẤU HÌNH — CHỈ SỬA PHẦN NÀY ============ */
 const CFG = {
   name: "Anh Lữ",          // tên dùng trong lời chào
@@ -243,7 +244,7 @@ function bars(rows,k){
   if(!l.length)return"";
   return `<div class="bl"><h3>${esc(k.t)}</h3>${l.map(r=>{const v=nz(r[k.c]),n=pn(v)||0;
     return `<div class="br"><span>${esc(nz(r[k.nc]))}</span><div class="bar"><i style="width:${Math.min(100,n)}%"></i></div><em>${esc(v==="-"?"0%":v)}</em></div>`}).join("")}</div>`}
-function top(rows,k){
+function topList(rows,k){
   const l=rows.filter(r=>/^\d+$/.test(nz(r[0]))&&nz(r[k.nc])).slice(0,k.top);
   if(!l.length)return"";
   return `<div class="bl"><h3>${esc(k.t)}</h3>${l.map(r=>`<div class="tp"><b>${esc(nz(r[0]))}</b><span>${esc(nz(r[k.nc]))}</span><em>${esc(nz(r[k.c]))} điểm</em></div>`).join("")}</div>`}
@@ -255,7 +256,7 @@ async function load(s,i){
   let tl="",bl="",nt="";
   for(const k of s.k){
     try{const rows=await get(k.g||s.gid);
-      if(k.bars)bl+=bars(rows,k);else if(k.top)bl+=top(rows,k);
+      if(k.bars)bl+=bars(rows,k);else if(k.top)bl+=topList(rows,k);
       else{const d=data(rows,k);if(!d)continue;
         if(k.note)nt+=`<div class="nt">${esc(d[0])}</div>`;else tl+=tile(k,d)}
     }catch(e){}
@@ -271,6 +272,7 @@ async function loadAll(){
 $("rf").onclick=loadAll;
 loadAll();setInterval(loadAll,CFG.refreshSec*1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadAll()});
+})();
 </script>
 </body>
 </html>
