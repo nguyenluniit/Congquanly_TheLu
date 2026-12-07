@@ -14,6 +14,7 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#17303a,transp
 #hello{font-size:1.25rem;font-weight:600}
 #sub{color:var(--mut);margin-top:4px;font-size:.9rem}
 #clock{font-size:3rem;font-weight:700;letter-spacing:2px;margin:10px 0 2px;font-variant-numeric:tabular-nums;color:var(--ac)}
+.qt{margin-top:10px;padding:10px 12px;border-left:3px solid var(--ac);background:#0f1720;border-radius:0 12px 12px 0;font-style:italic;font-size:.92rem;line-height:1.4}
 .dates{display:grid;gap:6px;margin-top:8px;font-size:.95rem}
 .dates b{color:var(--ac2)}
 .cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:600}
@@ -69,6 +70,7 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#17303a,transp
   <div class="card">
     <div id="hello"></div>
     <div id="sub"></div>
+    <div id="qt" class="qt"></div>
     <div id="clock">--:--:--</div>
     <div class="dates">
       <div>🗓 Dương lịch: <b id="solar"></b></div>
@@ -124,9 +126,9 @@ const SHEETS = [
     {ext:"min",rx:"^Đội \\d+$",nc:1,c:4,t:"Đội thấp nhất (% KH)"},
     {l:"Số liệu đến ngày",sw:1,d:"self",note:1}]},
   {name:"Tiến độ vườn cây 2027", icon:"📋", id:"1YeA43bCMrhC8AclMdnKUaHOjWOosKyhZoItDoBJjPQs", gid:"2021205757", k:[
-    {l:"TIẾN ĐỘ BÌNH QUÂN CÁC CÔNG VIỆC",at:[30,6],d:"right",t:"Tiến độ bình quân",pct:1},
-    {l:"Số liệu ghi nhận đến ngày:",at:[4,4],d:"right",t:"Số liệu đến ngày"},
-    {bars:1,rows:[17,18,19,21,22,23,24,25,27,28,29],nc:1,c:6,t:"Tỷ lệ thực hiện các công việc"}]},
+    {l:"TIẾN ĐỘ BÌNH QUÂN CÁC CÔNG VIỆC",d:"right",t:"Tiến độ bình quân",pct:1},
+    {l:"Số liệu ghi nhận đến ngày:",d:"right",t:"Số liệu đến ngày"},
+    {bars:1,nc:1,c:6,need:2,t:"Tỷ lệ thực hiện các công việc"}]},
   {name:"Người vi phạm", icon:"🛡️", id:"1B9hJS00nzA6tDuzMnikM7Nz9W-eQc4LXL_KPq1CSAf4", gid:"1878887744", k:[
     {l:"TỔNG SỐ VỤ VI PHẠM",at:[10,1],d:"down",t:"Số vụ vi phạm"},
     {l:"SỐ NGƯỜI VI PHẠM",at:[10,4],d:"down",t:"Số người vi phạm"},
@@ -169,6 +171,7 @@ if(lm>12)lm-=12;if(lm>=11&&diff<4)ly-=1;return{d:ld,m:lm,y:ly,leap}}
 const CAN=["Giáp","Ất","Bính","Đinh","Mậu","Kỷ","Canh","Tân","Nhâm","Quý"],CHI=["Tý","Sửu","Dần","Mão","Thìn","Tỵ","Ngọ","Mùi","Thân","Dậu","Tuất","Hợi"];
 const yearCC=y=>CAN[(y+6)%10]+" "+CHI[(y+8)%12], dayCC=j=>CAN[(j+9)%10]+" "+CHI[(j+1)%12];
 
+const QUOTES=["Có công mài sắt, có ngày nên kim.", "Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.", "Có chí thì nên.", "Thất bại là mẹ thành công.", "Đi một ngày đàng, học một sàng khôn.", "Học ăn, học nói, học gói, học mở.", "Uống nước nhớ nguồn.", "Lá lành đùm lá rách.", "Thương người như thể thương thân.", "Gần mực thì đen, gần đèn thì sáng.", "Ăn quả nhớ kẻ trồng cây.", "Nước chảy đá mòn.", "Kiến tha lâu đầy tổ.", "Đoàn kết là sức mạnh.", "Có làm thì mới có ăn.", "Chậm mà chắc còn hơn nhanh mà hỏng.", "Lời nói chẳng mất tiền mua, lựa lời mà nói cho vừa lòng nhau.", "Một điều nhịn, chín điều lành.", "Thuận vợ thuận chồng, tát biển Đông cũng cạn.", "Tốt gỗ hơn tốt nước sơn.", "Chuyện hôm nay chớ để ngày mai.", "Mỗi ngày tiến bộ một chút, một năm sẽ khác xa.", "Bắt đầu là đã đi được nửa đường.", "Làm việc có kế hoạch là đã thành công một nửa.", "Sức khỏe là tài sản quý nhất, hãy giữ gìn từng ngày.", "An toàn là trên hết, về nhà bình an là thành công lớn nhất.", "Gieo hạt hôm nay, hái quả ngày mai.", "Biết đủ là đủ, biết ơn là giàu.", "Hãy làm điều nhỏ bằng tình yêu lớn.", "Tử tế không tốn kém gì, nhưng giá trị rất lớn.", "Người biết lắng nghe sẽ học được nhiều điều.", "Khó khăn là cơ hội để mình mạnh mẽ hơn.", "Nụ cười hôm nay làm đẹp cả ngày của người xung quanh.", "Kiên trì là chìa khóa mở mọi cánh cửa.", "Làm gương tốt hơn nói điều hay.", "Đường dài mới biết ngựa hay, ở lâu mới biết lòng người.", "Chọn niềm vui, bắt đầu một ngày mới thật nhẹ nhàng.", "Việc gì khó, chia nhỏ ra thì sẽ dễ.", "Trên đời không có việc gì khó, chỉ sợ lòng không bền.", "Đồng tiền là của một đời, nhưng uy tín là của cả cuộc đời.", "Trồng người là việc trăm năm, trồng cây là việc mười năm.", "Mưa dầm thấm lâu.", "Có thực mới vực được đạo.", "Cẩn tắc vô áy náy.", "Dĩ hòa vi quý.", "Đừng so sánh mình với người khác, hãy so với chính mình hôm qua.", "Công việc hoàn thành tốt là món quà cho chính mình.", "Nhà sạch thì mát, bát sạch ngon cơm.", "Ngày mới, hy vọng mới, cố gắng mới."];
 /* ---------- Đồng hồ + lời chào ---------- */
 function greet(h){return h<5?"Khuya rồi, nhớ nghỉ ngơi":h<11?"Chào buổi sáng":h<13?"Chào buổi trưa":h<18?"Chào buổi chiều":"Chào buổi tối"}
 function tick(){
@@ -182,6 +185,8 @@ function tick(){
   $("dcc").textContent=dayCC(jd(d,m,y));
   $("ycc").textContent=yearCC(L.y);
 }
+function quote(){const n=new Date(),i=Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5)%QUOTES.length;$("qt").textContent="💡 "+QUOTES[i]}
+quote();setInterval(quote,60000);
 setInterval(tick,1000);tick();
 
 /* ---------- Lịch tháng (dương + âm) ---------- */
@@ -270,6 +275,8 @@ async function load(s,i){
   for(const k of s.k){
     const g=k.g||s.gid;let d=null;
     try{
+      if(k.bars&&!k.rows){const rows=await get(g);
+        bl+=bars(rows.filter(r=>/^\d+$/.test(nz(r[0]))&&nz(r[k.nc])&&(!k.need||nz(r[k.need]))),k);continue}
       if(k.rows){const rs=await Promise.all(k.rows.map(r=>getRow(g,r)));bl+=k.top?topList(rs,k):bars(rs,k);continue}
       if(k.at){const r=await getRow(g,k.at[0]);
         if(k.jn!=null){const v=r.slice(k.jn).map(nz).filter(Boolean).join(" ");d=v?[v]:null}
