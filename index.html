@@ -256,12 +256,17 @@ function box(s,i){return `<div class="card"><div class="dh"><b>${s.icon} ${esc(s
 $("data").innerHTML=SHEETS.map(box).join("");
 async function load(s,i){
   const el=$("t"+i),cache={};
-  const get=g=>cache[g]||(cache[g]=fetch(`https://docs.google.com/spreadsheets/d/${s.id}/gviz/tq?tqx=out:csv&headers=0&gid=${g}&_=${Date.now()}`,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(csv));
+  const get=g=>cache[g]||(cache[g]=(async()=>{
+    const q=`gid=${g}&_=${Date.now()}`,b=`https://docs.google.com/spreadsheets/d/${s.id}/`;
+    // Ưu tiên bản "Phát hành lên web" (đủ số liệu); nếu chưa phát hành thì dùng gviz
+    for(const u of [`${b}pub?single=true&output=csv&${q}`,`${b}gviz/tq?tqx=out:csv&headers=0&${q}`]){
+      try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)continue;const t=await r.text();if(t&&t.trim()[0]!=="<")return csv(t)}catch(e){}}
+    throw 0})());
   let tl="",bl="",nt="";
   for(const k of s.k){
     try{const rows=await get(k.g||s.gid);
       if(k.bars)bl+=bars(rows,k);else if(k.top)bl+=topList(rows,k);
-      else{const d=data(rows,k);if(!d)continue;
+      else{const d=data(rows,k)||(k.note?null:["—"]);if(!d)continue;
         if(k.note)nt+=`<div class="nt">${esc(d[0])}</div>`;else tl+=tile(k,d)}
     }catch(e){}
   }
