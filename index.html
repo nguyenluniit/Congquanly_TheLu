@@ -131,7 +131,7 @@ const SHEETS = [
     {l:"TỔNG SỐ VỤ VI PHẠM",d:"down",t:"Số vụ vi phạm"},
     {l:"SỐ NGƯỜI VI PHẠM",d:"down",t:"Số người vi phạm"},
     {l:"NGƯỜI TÁI PHẠM",d:"down",t:"Người tái phạm"},
-    {l:"MỨC XỬ LÝ CAO NHẤT",d:"down",t:"Xử lý cao nhất"},
+    {l:"MỨC XỬ LÝ CAO NHẤT",d:"down",txt:1,t:"Xử lý cao nhất"},
     {l:"KỲ BÁO CÁO ĐANG XEM",d:"down",note:1}]},
   {name:"Đoàn viên Công đoàn", icon:"👥", id:"1Imx4JClbyUg_yI4ZEDQv-HmYEFyno8txGqH9b8Zgtrg", gid:"913240027", k:[
     {l:"Tổng số",d:"right",t:"Tổng đoàn viên"},
@@ -215,13 +215,17 @@ function csv(t){const r=[];let row=[],c="",q=false;
   if(c!==""||row.length){row.push(c);r.push(row)}return r}
 const esc=s=>String(s).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
 const nz=s=>(s||"").replace(/\s+/g," ").trim(), nm=s=>nz(s).toLowerCase();
-function find(rows,k){const t=nm(k.l);
-  for(let r=0;r<rows.length;r++)for(let c=0;c<rows[r].length;c++){const v=nm(rows[r][c]);if(k.sw?v.startsWith(t):v===t)return[r,c]}
+const isNum=v=>/^[-+]?[\d.,]+\s*%?$/.test(v)||/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(v);
+function pick(rows,k){const t=nm(k.l);
+  for(let r=0;r<rows.length;r++)for(let c=0;c<rows[r].length;c++){const w=nm(rows[r][c]);
+    if(!(k.sw?w.startsWith(t):w===t))continue;
+    let v=null;
+    if(k.d==="self")return nz(rows[r][c]).replace(/^▶\s*/,"");
+    if(k.d==="join")return rows[r].slice(c+1).map(nz).filter(Boolean).join(" ");
+    if(k.d==="right")v=rows[r].slice(c+1).map(nz).filter(Boolean)[0]??null;
+    else for(let i=1;i<=3&&v==null;i++){const x=nz((rows[r+i]||[])[c]);if(x)v=x}
+    if(v!=null&&(k.txt||isNum(v)))return v}
   return null}
-function pick(rows,k){const p=find(rows,k);if(!p)return null;const[r,c]=p;
-  if(k.d==="self")return nz(rows[r][c]).replace(/^▶\s*/,"");
-  if(k.d==="right"||k.d==="join"){const a=rows[r].slice(c+1).map(nz).filter(Boolean);return k.d==="join"?a.join(" "):(a[0]??null)}
-  for(let i=1;i<=3;i++){const v=nz((rows[r+i]||[])[c]);if(v)return v}return null}
 const pn=v=>parseFloat(String(v).replace(/\./g,"").replace(",","."));
 function data(rows,k){
   if(k.row){const r=rows.find(x=>nm(x[1])===nm(k.row));return r&&nz(r[k.c])?[nz(r[k.c])]:null}
