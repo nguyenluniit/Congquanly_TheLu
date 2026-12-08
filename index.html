@@ -58,6 +58,7 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#17303a,transp
 .tp b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ac);color:#06281a;display:flex;align-items:center;justify-content:center;font-size:.75rem}
 .tp span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tp em{font-style:normal;color:var(--ac)}
 .kt u{display:block;text-decoration:none;color:var(--ac2);font-size:.68rem;margin-top:2px}
+.cvc{border-top:4px solid var(--cc)}.cvi{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:#0f1720;margin-right:4px;font-size:1.1rem}.cvs{color:var(--mut);font-size:.78rem;margin:-2px 0 10px 2px}.sbg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sb{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;background:#0f1720;border:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:.78rem;min-width:0;transition:.2s}.sb:hover,.sb:active{border-color:var(--cc);transform:translateY(-2px)}.sb i{font-style:normal;font-size:1.1rem}.sb span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kt.w{grid-column:span 2}.kt.w b{font-size:1.15rem}
 .ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .ch a{font-size:.72rem;color:var(--tx);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:#0f1720}
@@ -94,21 +95,31 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#17303a,transp
 <div class="sec"><h2>📊 Số liệu trọng tâm</h2><div><span id="stat"></span> <button id="rf" title="Làm mới">⟳</button></div></div>
 <div class="data" id="data"></div>
 
+<div class="sec"><h2>📂 Công văn</h2><span id="cvn"></span></div>
+<div class="data" id="cv"></div>
+
 <script>
 (function(){
 /* ============ CẤU HÌNH — CHỈ SỬA PHẦN NÀY ============ */
 const CFG = {
   name: "Anh Lữ",          // tên dùng trong lời chào
   refreshSec: 120,
-  docUrl: "https://script.google.com/macros/s/AKfycbzFaGYfjHq5MD333QuZf1G9tz8ja3KGBqLoBH8xeh-NHaSYlvjgxEiDAXl0FqsYdNWY/exec",              // DÁN ĐƯỜNG LINK APPS SCRIPT (đuôi /exec) vào đây để hiện giờ công văn mới nhất
   tz: 7                    // múi giờ (Campuchia/Việt Nam = 7)
 };
 // id = đoạn giữa /d/ và /edit. gid = số sau gid= (tab cần đọc). Mỗi chỉ số trong k có thể có g = gid tab khác.
 // Kiểu chỉ số: {l:nhãn, d:"down"|"right"|"self"|"join"} · {row:"tên dòng",c:cột} · {ext:"max"|"min",rx,nc,c}
 //   {agg:"min"|"max",rx,c,fc,ex:[...]} · {bars:1,nc,c,need} · {top:3,nc,c} · re = regex lấy số trong câu chữ
 const FOLDERS = [
-  {key:"den", name:"Công văn đến", icon:"📥", id:"1EfKssTsfxsScND9PZfpfhyjg6V8rbH0e"},
-  {key:"di",  name:"Công văn đi",  icon:"📤", id:"1m5ORN05zT3OdootCNsc-3nqYqaoBFB-P"}
+  {name:"Công văn đến", icon:"📥", color:"#4aa3ff", id:"1EfKssTsfxsScND9PZfpfhyjg6V8rbH0e", sub:"Lưu trữ theo nơi gửi đến", subs:[
+    {n:"Nội bộ Công ty PHK", i:"🏢", id:"1UmjBoJQwSuzCpWUd1-14GWq6FK2UVvg9"},
+    {n:"Tập đoàn VRG", i:"🌐", id:"1w0GLQICF0HoqoWtjWtAXHvwmT-BR9f90"},
+    {n:"Công ty Mẹ PHR", i:"🏛️", id:"1tAzta0TU5wJz83xTGUHUvbu3qZTHgGhW"},
+    {n:"Địa phương", i:"🏘️", id:"1PEkLXR0H8pceUSzbT8Hi7FZeRXpiBNg7"}]},
+  {name:"Công văn đi", icon:"📤", color:"#ffb454", id:"1m5ORN05zT3OdootCNsc-3nqYqaoBFB-P", sub:"Lưu trữ theo nơi nhận", subs:[
+    {n:"Nội bộ Công ty PHK", i:"🏢", id:"1FKs5Ppnokn1QAYRq02cvwDjO8lC1LMvA"},
+    {n:"Tập đoàn VRG", i:"🌐", id:"1GE1f-pNZnVqUI8pDteDbcPPhVM1ZVPPU"},
+    {n:"Công ty Mẹ PHR", i:"🏛️", id:"1gnkvVzuo5B395Z0rg2JATZQY9_-DO-pE"},
+    {n:"Địa phương", i:"🏘️", id:"1iSuptmp6djEpHvsL-hC3KQekAZ9ULUp1"}]}
 ];
 const SHEETS = [
   {name:"Năng suất vườn cây", icon:"📈", id:"1YHpvaA7qZQRSkKgoBe5RgQ8zLhdkFcqUzdAdFvBkr8k", gid:"608511620", k:[
@@ -181,7 +192,7 @@ if(lm>12)lm-=12;if(lm>=11&&diff<4)ly-=1;return{d:ld,m:lm,y:ly,leap}}
 const CAN=["Giáp","Ất","Bính","Đinh","Mậu","Kỷ","Canh","Tân","Nhâm","Quý"],CHI=["Tý","Sửu","Dần","Mão","Thìn","Tỵ","Ngọ","Mùi","Thân","Dậu","Tuất","Hợi"];
 const yearCC=y=>CAN[(y+6)%10]+" "+CHI[(y+8)%12], dayCC=j=>CAN[(j+9)%10]+" "+CHI[(j+1)%12];
 
-const QUOTES=["Có công mài sắt, có ngày nên kim.", "Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.", "Có chí thì nên.", "Thất bại là mẹ thành công.", "Đi một ngày đàng, học một sàng khôn.", "Học ăn, học nói, học gói, học mở.", "Uống nước nhớ nguồn.", "Lá lành đùm lá rách.", "Thương người như thể thương thân.", "Gần mực thì đen, gần đèn thì sáng.", "Ăn quả nhớ kẻ trồng cây.", "Nước chảy đá mòn.", "Kiến tha lâu đầy tổ.", "Đoàn kết là sức mạnh.", "Có làm thì mới có ăn.", "Chậm mà chắc còn hơn nhanh mà hỏng.", "Lời nói chẳng mất tiền mua, lựa lời mà nói cho vừa lòng nhau.", "Một điều nhịn, chín điều lành.", "Thuận vợ thuận chồng, tát biển Đông cũng cạn.", "Tốt gỗ hơn tốt nước sơn.", "Chuyện hôm nay chớ để ngày mai.", "Mỗi ngày tiến bộ một chút, một năm sẽ khác xa.", "Bắt đầu là đã đi được nửa đường.", "Làm việc có kế hoạch là đã thành công một nửa.", "Sức khỏe là tài sản quý nhất, hãy giữ gìn từng ngày.", "An toàn là trên hết, về nhà bình an là thành công lớn nhất.", "Gieo hạt hôm nay, hái quả ngày mai.", "Biết đủ là đủ, biết ơn là giàu.", "Hãy làm điều nhỏ bằng tình yêu lớn.", "Tử tế không tốn kém gì, nhưng giá trị rất lớn.", "Người biết lắng nghe sẽ học được nhiều điều.", "Khó khăn là cơ hội để mình mạnh mẽ hơn.", "Nụ cười hôm nay làm đẹp cả ngày của người xung quanh.", "Kiên trì là chìa khóa mở mọi cánh cửa.", "Làm gương tốt hơn nói điều hay.", "Đường dài mới biết ngựa hay, ở lâu mới biết lòng người.", "Chọn niềm vui, bắt đầu một ngày mới thật nhẹ nhàng.", "Việc gì khó, chia nhỏ ra thì sẽ dễ.", "Trên đời không có việc gì khó, chỉ sợ lòng không bền.", "Đồng tiền là của một đời, nhưng uy tín là của cả cuộc đời.", "Trồng người là việc trăm năm, trồng cây là việc mười năm.", "Mưa dầm thấm lâu.", "Có thực mới vực được đạo.", "Cẩn tắc vô áy náy.", "Dĩ hòa vi quý.", "Đừng so sánh mình với người khác, hãy so với chính mình hôm qua.", "Công việc hoàn thành tốt là món quà cho chính mình.", "Nhà sạch thì mát, bát sạch ngon cơm.", "Ngày mới, hy vọng mới, cố gắng mới."];
+const QUOTES=["Việc hôm nay chớ để ngày mai.", "Làm việc có kế hoạch là đã thành công một nửa.", "Chất lượng không phải là ngẫu nhiên, đó là kết quả của sự nỗ lực có định hướng.", "Mỗi công văn đi đúng hạn là một lần giữ chữ tín cho đơn vị.", "Văn bản chuẩn chỉnh, công việc thông suốt.", "Đọc kỹ, hiểu đúng, làm đến nơi đến chốn.", "Công việc lớn bắt đầu từ những việc nhỏ làm thật tốt.", "Có số liệu mới có tiếng nói, có kỷ luật mới có kết quả.", "Đo lường được thì cải tiến được.", "Tin tưởng đồng đội là nền tảng của mọi thành công chung.", "Đoàn kết là sức mạnh, kỷ luật là hiệu quả.", "Một người đi nhanh, nhiều người đi xa.", "Trách nhiệm không phải gánh nặng, đó là niềm tin được trao.", "Làm đúng ngay từ đầu tiết kiệm hơn sửa sai về sau.", "Mỗi ngày giải quyết xong một việc tồn đọng là một ngày nhẹ nhõm.", "Giữ lời hứa với đồng nghiệp cũng là giữ uy tín cho chính mình.", "Cẩn thận từng chi tiết nhỏ, tránh sai sót lớn.", "Báo cáo trung thực là bước đầu của cải tiến.", "Biết lắng nghe là biết làm việc nhóm.", "Phối hợp nhịp nhàng, công việc chạy êm.", "Kỹ thuật tốt cần đi cùng kỷ luật tốt.", "Vườn cây khỏe nhờ chăm đúng kỹ thuật, đúng thời điểm.", "Mỗi lần kiểm tra vườn cây kỹ là một lần tránh thất thoát sản lượng.", "Giao việc rõ ràng, nhận việc có trách nhiệm.", "Sản lượng đến từ kế hoạch, hoàn thành đến từ hành động.", "An toàn lao động là ưu tiên số một của mọi công việc.", "Học hỏi mỗi ngày, tiến bộ mỗi tuần.", "Thất bại cho ta bài học, thành công cho ta động lực.", "Đừng chờ hoàn hảo mới bắt đầu, hãy bắt đầu rồi hoàn thiện.", "Hỏi khi chưa biết, chia sẻ khi đã biết.", "Đúng giờ là tôn trọng người khác và tôn trọng chính mình.", "Thông tin thông suốt, quyết định nhanh chóng.", "Làm việc bằng tâm, lãnh đạo bằng tầm.", "Người giỏi không phải người không sai, mà là người biết sửa sai nhanh.", "Một lời cảm ơn đúng lúc có thể tiếp thêm cả ngày làm việc.", "Công đoàn vững mạnh là chỗ dựa của người lao động.", "Chăm lo đời sống người lao động chính là chăm lo cho sự phát triển bền vững.", "Đồng hành cùng người lao động, vì một mái nhà chung hạnh phúc.", "Thi đua là động lực, đoàn kết là sức mạnh.", "Hiệu quả là làm đúng việc, năng suất là làm việc đúng cách.", "Mỗi người một việc nhỏ, cả đơn vị một thành tựu lớn.", "Giữ gìn sổ sách rõ ràng, đỡ vất vả khi cần tra cứu.", "Ngăn nắp hôm nay, thong thả ngày mai.", "Kiên trì với mục tiêu, linh hoạt với cách làm.", "Tập trung vào việc quan trọng trước, việc gấp sau.", "Khi khó khăn đến, hãy chia nhỏ vấn đề và giải quyết từng bước.", "Nghỉ ngơi đúng lúc để làm việc hiệu quả hơn.", "Sức khỏe là vốn quý nhất của người làm việc.", "Hoàn thành tốt hôm nay, tự tin bước vào ngày mai.", "Ngày mới, năng lượng mới, kết quả mới."];
 /* ---------- Đồng hồ + lời chào ---------- */
 function greet(h){return h<5?"Khuya rồi, nhớ nghỉ ngơi":h<11?"Chào buổi sáng":h<13?"Chào buổi trưa":h<18?"Chào buổi chiều":"Chào buổi tối"}
 function tick(){
@@ -269,23 +280,9 @@ function topList(rs,k){
   if(!l.length)return"";
   return `<div class="bl"><h3>${esc(k.t)}</h3>${l.map(r=>`<div class="tp"><b>${esc(nz(r[0]))}</b><span>${esc(nz(r[k.nc]))}</span><em>${esc(nz(r[k.c]))} điểm</em></div>`).join("")}</div>`}
 function box(s,i){return `<div class="card"><div class="dh"><b>${s.icon} ${esc(s.name)}</b><a href="${url(s)}" target="_blank" rel="noopener">Mở liên kết ↗</a></div><div id="t${i}"><div class="err">Đang tải…</div></div></div>`}
-const fbox=(f,i)=>`<div class="card"><div class="dh"><b>${f.icon} ${esc(f.name)}</b><a href="${furl(f)}" target="_blank" rel="noopener">Mở liên kết ↗</a></div><div id="f${i}"><div class="err">Đang tải…</div></div></div>`;
-$("data").innerHTML=SHEETS.map(box).join("")+FOLDERS.map(fbox).join("");
-const fmt=d=>`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
-const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?"vừa xong":m<60?m+" phút trước":m<1440?Math.floor(m/60)+" giờ trước":Math.floor(m/1440)+" ngày trước"};
-let docsP=null;
-async function loadFolder(f,i){
-  const el=$("f"+i);
-  if(!CFG.docUrl){el.innerHTML='<div class="err">Chưa có đường link Apps Script. Dán link (đuôi /exec) vào <b>docUrl</b> ở đầu phần cấu hình.</div>';return false}
-  try{
-    const D=await docsP;if(D.error)throw new Error(D.error);const d=D[f.key];if(!d)throw new Error("Thiếu dữ liệu "+f.key);
-    const chips=(d.subs&&d.subs.length)?`<div class="ch">${d.subs.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">📁 ${esc(x.name)}</a>`).join("")}</div>`:"";
-    if(!d.time){el.innerHTML='<div class="kp"><div class="kt w"><small>Công văn mới nhất</small><b>Chưa có tệp</b></div></div>'+chips;return true}
-    const t=new Date(d.time);
-    el.innerHTML=`<div class="kp"><div class="kt w"><small>Công văn mới nhất cập nhật lúc</small><b>${fmt(t)}</b><u>${ago(t.getTime())}</u></div></div><div class="nt"><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.name)}</a></div>`+chips;
-    return true;
-  }catch(e){el.innerHTML='<div class="err">Không đọc được công văn.<br><small>'+esc(String(e&&e.message||e).slice(0,220))+'</small></div>';return false}
-}
+const fbox=f=>`<div class="card cvc" style="--cc:${f.color}"><div class="dh"><b><span class="cvi">${f.icon}</span> ${esc(f.name)}</b><a href="${furl(f)}" target="_blank" rel="noopener">Mở liên kết ↗</a></div><div class="cvs">${esc(f.sub)}</div><div class="sbg">${f.subs.map(x=>`<a class="sb" href="https://drive.google.com/drive/folders/${x.id}" target="_blank" rel="noopener"><i>${x.i}</i><span>${esc(x.n)}</span></a>`).join("")}</div></div>`;
+$("data").innerHTML=SHEETS.map(box).join("");
+$("cv").innerHTML=FOLDERS.map(fbox).join("");
 async function load(s,i){
   const el=$("t"+i),cache={},B=`https://docs.google.com/spreadsheets/d/${s.id}/`;
   const get=g=>cache[g]||(cache[g]=(async()=>{
@@ -318,11 +315,9 @@ async function load(s,i){
   return !!(bl||nt||tl.replace(/<b>—<\/b>/g,"").includes("<b>"));
 }
 async function loadAll(){
-  docsP=CFG.docUrl?fetch(CFG.docUrl+(CFG.docUrl.includes("?")?"&":"?")+"t="+Date.now()).then(async r=>{const t=await r.text();try{return JSON.parse(t)}catch(e){throw new Error("Apps Script không trả về dữ liệu JSON (HTTP "+r.status+"). Hãy mở link /exec trên trình duyệt để xem lỗi.")}},()=>{throw new Error("Không kết nối được tới Apps Script (sai link, chưa triển khai bản mới hoặc quyền truy cập chưa là Bất kỳ ai).")}):null;
-  if(docsP)docsP.catch(()=>{});
-  const r=await Promise.all([...SHEETS.map(load),...FOLDERS.map(loadFolder)]);
+  const r=await Promise.all(SHEETS.map(load));
   const ok=r.filter(Boolean).length,n=new Date();
-  $("stat").innerHTML=`<span class="ok ${ok?"":"bad"}"></span>${ok}/${SHEETS.length+FOLDERS.length} mục · ${p2(n.getHours())}:${p2(n.getMinutes())}:${p2(n.getSeconds())}`;
+  $("stat").innerHTML=`<span class="ok ${ok?"":"bad"}"></span>${ok}/${SHEETS.length} bảng · ${p2(n.getHours())}:${p2(n.getMinutes())}:${p2(n.getSeconds())}`;
 }
 $("rf").onclick=loadAll;
 loadAll();setInterval(loadAll,CFG.refreshSec*1000);
