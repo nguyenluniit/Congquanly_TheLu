@@ -100,7 +100,7 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#17303a,transp
 const CFG = {
   name: "Anh Lữ",          // tên dùng trong lời chào
   refreshSec: 120,
-  docUrl: "https://script.google.com/macros/s/AKfycbwFO1AHhgM6q5rpRKAj7EZe6uFDZx2M54hiAInNVAHqQOlDf6dtuDIcRjuH7e2A4f6k/exec",              // DÁN ĐƯỜNG LINK APPS SCRIPT (đuôi /exec) vào đây để hiện giờ công văn mới nhất
+  docUrl: "https://script.google.com/macros/s/AKfycbzFaGYfjHq5MD333QuZf1G9tz8ja3KGBqLoBH8xeh-NHaSYlvjgxEiDAXl0FqsYdNWY/exec",              // DÁN ĐƯỜNG LINK APPS SCRIPT (đuôi /exec) vào đây để hiện giờ công văn mới nhất
   tz: 7                    // múi giờ (Campuchia/Việt Nam = 7)
 };
 // id = đoạn giữa /d/ và /edit. gid = số sau gid= (tab cần đọc). Mỗi chỉ số trong k có thể có g = gid tab khác.
@@ -278,13 +278,13 @@ async function loadFolder(f,i){
   const el=$("f"+i);
   if(!CFG.docUrl){el.innerHTML='<div class="err">Chưa có đường link Apps Script. Dán link (đuôi /exec) vào <b>docUrl</b> ở đầu phần cấu hình.</div>';return false}
   try{
-    const D=await docsP;const d=D[f.key];if(!d)throw 0;
+    const D=await docsP;if(D.error)throw new Error(D.error);const d=D[f.key];if(!d)throw new Error("Thiếu dữ liệu "+f.key);
     const chips=(d.subs&&d.subs.length)?`<div class="ch">${d.subs.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">📁 ${esc(x.name)}</a>`).join("")}</div>`:"";
     if(!d.time){el.innerHTML='<div class="kp"><div class="kt w"><small>Công văn mới nhất</small><b>Chưa có tệp</b></div></div>'+chips;return true}
     const t=new Date(d.time);
     el.innerHTML=`<div class="kp"><div class="kt w"><small>Công văn mới nhất cập nhật lúc</small><b>${fmt(t)}</b><u>${ago(t.getTime())}</u></div></div><div class="nt"><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.name)}</a></div>`+chips;
     return true;
-  }catch(e){el.innerHTML='<div class="err">Không đọc được công văn. Kiểm tra link Apps Script (đã triển khai, quyền truy cập "Bất kỳ ai").</div>';return false}
+  }catch(e){el.innerHTML='<div class="err">Không đọc được công văn.<br><small>'+esc(String(e&&e.message||e).slice(0,220))+'</small></div>';return false}
 }
 async function load(s,i){
   const el=$("t"+i),cache={},B=`https://docs.google.com/spreadsheets/d/${s.id}/`;
@@ -318,7 +318,7 @@ async function load(s,i){
   return !!(bl||nt||tl.replace(/<b>—<\/b>/g,"").includes("<b>"));
 }
 async function loadAll(){
-  docsP=CFG.docUrl?fetch(CFG.docUrl+(CFG.docUrl.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}):null;
+  docsP=CFG.docUrl?fetch(CFG.docUrl+(CFG.docUrl.includes("?")?"&":"?")+"t="+Date.now()).then(async r=>{const t=await r.text();try{return JSON.parse(t)}catch(e){throw new Error("Apps Script không trả về dữ liệu JSON (HTTP "+r.status+"). Hãy mở link /exec trên trình duyệt để xem lỗi.")}},()=>{throw new Error("Không kết nối được tới Apps Script (sai link, chưa triển khai bản mới hoặc quyền truy cập chưa là Bất kỳ ai).")}):null;
   if(docsP)docsP.catch(()=>{});
   const r=await Promise.all([...SHEETS.map(load),...FOLDERS.map(loadFolder)]);
   const ok=r.filter(Boolean).length,n=new Date();
