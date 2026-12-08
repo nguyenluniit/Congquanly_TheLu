@@ -58,6 +58,11 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#17303a,transp
 .tp b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ac);color:#06281a;display:flex;align-items:center;justify-content:center;font-size:.75rem}
 .tp span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tp em{font-style:normal;color:var(--ac)}
 .kt u{display:block;text-decoration:none;color:var(--ac2);font-size:.68rem;margin-top:2px}
+.kt.w{grid-column:span 2}.kt.w b{font-size:1.15rem}
+.ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ch a{font-size:.72rem;color:var(--tx);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:#0f1720}
+.ch a:hover{border-color:var(--ac)}
+.nt a{color:var(--ac2);text-decoration:none}
 .nt{margin-top:8px;font-size:.76rem;color:var(--mut);line-height:1.35}
 .err{color:#ffb454;font-size:.82rem;padding:8px}
 .ok{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:6px}
@@ -94,12 +99,17 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#17303a,transp
 /* ============ CẤU HÌNH — CHỈ SỬA PHẦN NÀY ============ */
 const CFG = {
   name: "Anh Lữ",          // tên dùng trong lời chào
-  refreshSec: 120,          // tự cập nhật số liệu mỗi N giây
+  refreshSec: 120,
+  docUrl: "https://script.google.com/macros/s/AKfycbwFO1AHhgM6q5rpRKAj7EZe6uFDZx2M54hiAInNVAHqQOlDf6dtuDIcRjuH7e2A4f6k/exec",              // DÁN ĐƯỜNG LINK APPS SCRIPT (đuôi /exec) vào đây để hiện giờ công văn mới nhất
   tz: 7                    // múi giờ (Campuchia/Việt Nam = 7)
 };
 // id = đoạn giữa /d/ và /edit. gid = số sau gid= (tab cần đọc). Mỗi chỉ số trong k có thể có g = gid tab khác.
 // Kiểu chỉ số: {l:nhãn, d:"down"|"right"|"self"|"join"} · {row:"tên dòng",c:cột} · {ext:"max"|"min",rx,nc,c}
 //   {agg:"min"|"max",rx,c,fc,ex:[...]} · {bars:1,nc,c,need} · {top:3,nc,c} · re = regex lấy số trong câu chữ
+const FOLDERS = [
+  {key:"den", name:"Công văn đến", icon:"📥", id:"1EfKssTsfxsScND9PZfpfhyjg6V8rbH0e"},
+  {key:"di",  name:"Công văn đi",  icon:"📤", id:"1m5ORN05zT3OdootCNsc-3nqYqaoBFB-P"}
+];
 const SHEETS = [
   {name:"Năng suất vườn cây", icon:"📈", id:"1YHpvaA7qZQRSkKgoBe5RgQ8zLhdkFcqUzdAdFvBkr8k", gid:"608511620", k:[
     {row:"NT 1",c:8,t:"NS Tổ 1 (kg/ha)"},
@@ -209,7 +219,8 @@ cal();
 
 /* ---------- Nút tròn ---------- */
 const url=s=>`https://docs.google.com/spreadsheets/d/${s.id}/edit${s.gid?`#gid=${s.gid}`:""}`;
-$("btns").innerHTML=SHEETS.map(s=>`<a class="rb" href="${url(s)}" target="_blank" rel="noopener"><i>${s.icon}</i><span><b>${s.name}</b><small>Mở liên kết ↗</small></span></a>`).join("");
+const furl=f=>`https://drive.google.com/drive/folders/${f.id}`;
+$("btns").innerHTML=SHEETS.map(s=>`<a class="rb" href="${url(s)}" target="_blank" rel="noopener"><i>${s.icon}</i><span><b>${s.name}</b><small>Mở liên kết ↗</small></span></a>`).join("")+FOLDERS.map(f=>`<a class="rb" href="${furl(f)}" target="_blank" rel="noopener"><i>${f.icon}</i><span><b>${f.name}</b><small>Mở liên kết ↗</small></span></a>`).join("");
 
 /* ---------- Số liệu trọng tâm (thời gian thực) ---------- */
 function csv(t){const r=[];let row=[],c="",q=false;
@@ -258,7 +269,23 @@ function topList(rs,k){
   if(!l.length)return"";
   return `<div class="bl"><h3>${esc(k.t)}</h3>${l.map(r=>`<div class="tp"><b>${esc(nz(r[0]))}</b><span>${esc(nz(r[k.nc]))}</span><em>${esc(nz(r[k.c]))} điểm</em></div>`).join("")}</div>`}
 function box(s,i){return `<div class="card"><div class="dh"><b>${s.icon} ${esc(s.name)}</b><a href="${url(s)}" target="_blank" rel="noopener">Mở liên kết ↗</a></div><div id="t${i}"><div class="err">Đang tải…</div></div></div>`}
-$("data").innerHTML=SHEETS.map(box).join("");
+const fbox=(f,i)=>`<div class="card"><div class="dh"><b>${f.icon} ${esc(f.name)}</b><a href="${furl(f)}" target="_blank" rel="noopener">Mở liên kết ↗</a></div><div id="f${i}"><div class="err">Đang tải…</div></div></div>`;
+$("data").innerHTML=SHEETS.map(box).join("")+FOLDERS.map(fbox).join("");
+const fmt=d=>`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?"vừa xong":m<60?m+" phút trước":m<1440?Math.floor(m/60)+" giờ trước":Math.floor(m/1440)+" ngày trước"};
+let docsP=null;
+async function loadFolder(f,i){
+  const el=$("f"+i);
+  if(!CFG.docUrl){el.innerHTML='<div class="err">Chưa có đường link Apps Script. Dán link (đuôi /exec) vào <b>docUrl</b> ở đầu phần cấu hình.</div>';return false}
+  try{
+    const D=await docsP;const d=D[f.key];if(!d)throw 0;
+    const chips=(d.subs&&d.subs.length)?`<div class="ch">${d.subs.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">📁 ${esc(x.name)}</a>`).join("")}</div>`:"";
+    if(!d.time){el.innerHTML='<div class="kp"><div class="kt w"><small>Công văn mới nhất</small><b>Chưa có tệp</b></div></div>'+chips;return true}
+    const t=new Date(d.time);
+    el.innerHTML=`<div class="kp"><div class="kt w"><small>Công văn mới nhất cập nhật lúc</small><b>${fmt(t)}</b><u>${ago(t.getTime())}</u></div></div><div class="nt"><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.name)}</a></div>`+chips;
+    return true;
+  }catch(e){el.innerHTML='<div class="err">Không đọc được công văn. Kiểm tra link Apps Script (đã triển khai, quyền truy cập "Bất kỳ ai").</div>';return false}
+}
 async function load(s,i){
   const el=$("t"+i),cache={},B=`https://docs.google.com/spreadsheets/d/${s.id}/`;
   const get=g=>cache[g]||(cache[g]=(async()=>{
@@ -291,9 +318,11 @@ async function load(s,i){
   return !!(bl||nt||tl.replace(/<b>—<\/b>/g,"").includes("<b>"));
 }
 async function loadAll(){
-  const r=await Promise.all(SHEETS.map(load));
+  docsP=CFG.docUrl?fetch(CFG.docUrl+(CFG.docUrl.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}):null;
+  if(docsP)docsP.catch(()=>{});
+  const r=await Promise.all([...SHEETS.map(load),...FOLDERS.map(loadFolder)]);
   const ok=r.filter(Boolean).length,n=new Date();
-  $("stat").innerHTML=`<span class="ok ${ok?"":"bad"}"></span>${ok}/${SHEETS.length} bảng · ${p2(n.getHours())}:${p2(n.getMinutes())}:${p2(n.getSeconds())}`;
+  $("stat").innerHTML=`<span class="ok ${ok?"":"bad"}"></span>${ok}/${SHEETS.length+FOLDERS.length} mục · ${p2(n.getHours())}:${p2(n.getMinutes())}:${p2(n.getSeconds())}`;
 }
 $("rf").onclick=loadAll;
 loadAll();setInterval(loadAll,CFG.refreshSec*1000);
