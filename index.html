@@ -73,14 +73,51 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#17303a,transp
 .err{color:#ffb454;font-size:.82rem;padding:8px}
 .ok{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:6px}
 .bad{background:#ff7a7a}
+/* ===== Hiệu ứng rê chuột (luôn bật) ===== */
+.card,.rb{position:relative}
+.card,.rb,.kt,.sb,.rmi,.grid .c,.dh a{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease,background .25s ease,filter .25s ease}
+@media (hover:hover){
+ .card:hover{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac);box-shadow:0 0 0 1px var(--ac),0 12px 30px -8px color-mix(in srgb,var(--ac) 55%,transparent);transform:translateY(-3px);filter:brightness(1.07)}
+ .rb:hover{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac);box-shadow:0 0 0 1px var(--ac),0 0 22px -2px color-mix(in srgb,var(--ac) 65%,transparent);transform:translateY(-3px) scale(1.03);filter:brightness(1.3)}
+ .kt:hover{border-color:var(--ac);box-shadow:0 0 16px -2px color-mix(in srgb,var(--ac) 70%,transparent);transform:translateY(-2px) scale(1.04);filter:brightness(1.35)}
+ .sb:hover{border-color:var(--cc,var(--ac));box-shadow:0 0 18px -2px color-mix(in srgb,var(--cc,var(--ac)) 70%,transparent);transform:translateY(-2px) scale(1.03);filter:brightness(1.35)}
+ .rmi:hover{border-color:var(--ac);box-shadow:0 0 18px -4px color-mix(in srgb,var(--ac) 60%,transparent);transform:translateX(3px);filter:brightness(1.25)}
+ .grid .c:hover{background:rgba(255,255,255,.16);transform:scale(1.12)}
+ .dh a:hover{filter:brightness(1.4);text-shadow:0 0 10px currentColor}
+}
+.card:active,.rb:active,.kt:active,.sb:active,.rmi:active{filter:brightness(1.25)}
+.rb:focus-visible,.sb:focus-visible,.dh a:focus-visible,.nt a:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.card,.rb,.kt,.sb,.rmi,.grid .c{transition:none;transform:none!important}}
+/* ===== Giáng sinh (chỉ hoạt động khi body có class xmas) ===== */
+#snow,#xbg,#xft,#xlt,#xb{display:none}
+body.xmas #snow{display:block;position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:60}
+body.xmas #xbg{display:block;position:fixed;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;overflow:hidden}
+body.xmas #xbg::before{content:"";position:absolute;inset:0;background:radial-gradient(700px 420px at 100% 0,rgba(220,50,60,.16),transparent),radial-gradient(620px 420px at 0 35%,rgba(255,215,120,.07),transparent)}
+body.xmas #xbg svg{position:absolute;left:0;bottom:0;width:100%;height:30vh;min-height:170px;max-height:320px;opacity:.55}
+body.xmas #xlt{display:block;position:fixed;left:0;right:0;top:0;height:16px;z-index:55;pointer-events:none;
+ background:radial-gradient(circle at 10px 9px,#ff5a5a 0 3.6px,transparent 4.4px),radial-gradient(circle at 30px 9px,#ffd45c 0 3.6px,transparent 4.4px),radial-gradient(circle at 50px 9px,#4be38a 0 3.6px,transparent 4.4px),radial-gradient(circle at 70px 9px,#5aa9ff 0 3.6px,transparent 4.4px),linear-gradient(transparent 5px,rgba(255,255,255,.28) 5px 6px,transparent 6px);
+ background-size:80px 16px;background-repeat:repeat-x;animation:xtw 2.4s ease-in-out infinite alternate}
+@keyframes xtw{from{opacity:.55}to{opacity:1}}
+body.xmas #xb{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;font-size:.85rem;background:linear-gradient(90deg,rgba(214,48,60,.35),rgba(46,160,90,.35));border:1px solid rgba(255,255,255,.22)}
+body.xmas #xft{display:block;margin:26px 0 0;text-align:center}
+body.xmas #xft svg{display:block;width:100%;height:190px}
+body.xmas #xft .xtx{margin-top:-1px;padding:8px 6px 12px;background:#fff;color:#1f6b45;font-size:.95rem;border-radius:0 0 14px 14px}
+body.xmas .card::before,body.xmas .rb::before{content:"";position:absolute;pointer-events:none;background-repeat:repeat-x;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3));
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='14' viewBox='0 0 64 14'%3E%3Cpath d='M0 14V9Q8 0 16 8Q24 3 32 9Q40 0 48 8Q56 3 64 9V14Z' fill='%23f4f9ff'/%3E%3C/svg%3E")}
+body.xmas .card::before{left:20px;right:20px;top:-8px;height:14px;background-size:64px 14px}
+body.xmas .rb::before{left:14px;right:14px;top:-6px;height:10px;background-size:46px 10px}
+body.xmas .card:hover::before,body.xmas .rb:hover::before{filter:drop-shadow(0 0 5px rgba(255,255,255,.7))}
+@media (prefers-reduced-motion:reduce){body.xmas #xlt{animation:none}}
 </style>
 </head>
 <body>
+<canvas id="snow"></canvas><div id="xbg"></div><div id="xlt"></div>
 
 <div class="top">
   <div class="card">
     <div id="hello"></div>
     <div id="sub"></div>
+    <div id="xb"></div>
     <div id="qt" class="qt"></div>
     <div id="clock">--:--:--</div>
     <div class="dates">
@@ -105,12 +142,15 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#17303a,transp
 <div class="sec"><h2>📂 Công văn</h2><span id="cvn"></span></div>
 <div class="data" id="cv"></div>
 
+<div id="xft"></div>
+
 <script>
 (function(){
 /* ============ CẤU HÌNH — CHỈ SỬA PHẦN NÀY ============ */
 const CFG = {
   name: "Anh Lữ",          // tên dùng trong lời chào
   refreshSec: 120,
+  xmas: "auto",            // hiệu ứng Giáng sinh: "auto" = tự bật 01/12 – 05/01 | true = luôn bật | false = tắt
   tz: 7                    // múi giờ (Campuchia/Việt Nam = 7)
 };
 // id = đoạn giữa /d/ và /edit. gid = số sau gid= (tab cần đọc). Mỗi chỉ số trong k có thể có g = gid tab khác.
@@ -430,6 +470,45 @@ function rmRender(){
       if(e.length){h+=`<div class="rmh">SẮP TỚI · còn ${i} ngày (${p2(dt.getDate())}/${p2(dt.getMonth()+1)})</div>`+e.map(x=>item(x,"up")).join("");break}}}
   el.innerHTML=h}
 rmRender();setInterval(rmRender,60000);
+/* ---------- Giáng sinh: tuyết rơi, cây thông, người tuyết ---------- */
+function xmasScene(p){
+  const pine=(x,y,s,sh)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-4" y="-8" width="8" height="12" fill="#5b3a29"/><polygon points="0,-112 24,-72 -24,-72" fill="${sh[0]}"/><polygon points="0,-92 32,-46 -32,-46" fill="${sh[1]}"/><polygon points="0,-62 42,-6 -42,-6" fill="${sh[2]}"/><polygon points="0,-112 9,-98 -9,-98" fill="#f4f9ff"/><polygon points="0,-92 12,-76 -12,-76" fill="#f4f9ff" opacity=".9"/><polygon points="0,-62 16,-42 -16,-42" fill="#f4f9ff" opacity=".85"/><circle cx="-14" cy="-30" r="3" fill="#ff5a5a"/><circle cx="12" cy="-50" r="3" fill="#ffd45c"/><circle cx="-6" cy="-70" r="2.6" fill="#5aa9ff"/></g>`;
+  const g=["#1f7a4b","#27925a","#2fa869"],g2=["#18613b","#1f7a4b","#27925a"];
+  const man=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-34" r="34" fill="#f8fbff" stroke="#c9dcee" stroke-width="2"/><circle cx="0" cy="-86" r="25" fill="#f8fbff" stroke="#c9dcee" stroke-width="2"/><circle cx="0" cy="-122" r="18" fill="#f8fbff" stroke="#c9dcee" stroke-width="2"/><rect x="-24" y="-104" width="48" height="9" rx="4" fill="#e23b45"/><rect x="8" y="-104" width="9" height="26" rx="3" fill="#e23b45"/><rect x="-14" y="-152" width="28" height="22" fill="#2b2f3a"/><rect x="-22" y="-134" width="44" height="6" rx="2" fill="#2b2f3a"/><circle cx="-6" cy="-126" r="2.3" fill="#222"/><circle cx="6" cy="-126" r="2.3" fill="#222"/><polygon points="0,-120 18,-116 0,-113" fill="#ff8a2a"/><circle cx="0" cy="-90" r="2.6" fill="#333"/><circle cx="0" cy="-78" r="2.6" fill="#333"/><circle cx="0" cy="-34" r="2.8" fill="#333"/><circle cx="0" cy="-22" r="2.8" fill="#333"/><line x1="-24" y1="-86" x2="-52" y2="-104" stroke="#5b3a29" stroke-width="4" stroke-linecap="round"/><line x1="24" y1="-86" x2="52" y2="-100" stroke="#5b3a29" stroke-width="4" stroke-linecap="round"/></g>`;
+  const star=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".8"/>`;
+  return `<svg viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  ${star(120,40,1.6)}${star(260,70,1.2)}${star(430,28,1.4)}${star(700,50,1.3)}${star(880,26,1.6)}${star(1040,64,1.2)}${star(1150,30,1.4)}
+  <path d="M0 260V222Q150 196 300 216T600 210T900 214T1200 204V260Z" fill="#eaf3fb"/>
+  <path d="M0 260V238Q200 222 400 236T800 232T1200 228V260Z" fill="#fff"/>
+  ${pine(60,236,1.1,g2)}${pine(165,242,.8,g)}${pine(340,240,.75,g)}${pine(470,238,1.15,g2)}${pine(750,238,1.25,g2)}${pine(870,243,.8,g)}${pine(1030,240,1.0,g2)}${pine(1140,236,1.2,g)}
+  ${man(612,244,.95)}
+  </svg>`;
+}
+function xmasInit(){
+  const mode=CFG.xmas,n=new Date(),md=(n.getMonth()+1)*100+n.getDate();
+  const on=mode===true||(mode==="auto"&&(md>=1201||md<=105));
+  if(!on)return;
+  document.body.classList.add("xmas");
+  $("xbg").innerHTML=xmasScene("a");
+  $("xft").innerHTML=xmasScene("b")+'<div class="xtx">🎄 Giáng sinh an lành · Merry Christmas &amp; Happy New Year 🎅</div>';
+  $("xlt").innerHTML="";
+  const badge=()=>{const t=new Date(),y=t.getMonth()===0?t.getFullYear()-1:t.getFullYear(),
+    d=Math.round((new Date(y,11,25)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);
+    $("xb").textContent=d>0?`🎄 Còn ${d} ngày đến Giáng sinh`:d===0?"🎅 Hôm nay là Giáng sinh – Merry Christmas!":"🎄 Giáng sinh an lành, năm mới hạnh phúc!"};
+  badge();setInterval(badge,60000);
+  const cv=$("snow"),cx=cv.getContext("2d"),reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W=0,H=0,fl=[],raf=0;
+  const size=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;const c=Math.round(Math.min(70,Math.max(26,W/24)));
+    fl=[];for(let i=0;i<c;i++)fl.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.35+Math.random()*.85,s:Math.random()*6.28,a:.45+Math.random()*.55})};
+  const draw=()=>{cx.clearRect(0,0,W,H);cx.fillStyle="#fff";
+    for(const f of fl){cx.globalAlpha=f.a;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill()}};
+  const step=()=>{for(const f of fl){f.y+=f.v;f.s+=.012;f.x+=Math.sin(f.s)*.45;
+    if(f.y>H+6){f.y=-6;f.x=Math.random()*W}if(f.x>W+6)f.x=-6;if(f.x<-6)f.x=W+6}draw();raf=requestAnimationFrame(step)};
+  size();addEventListener("resize",()=>{size();if(reduce)draw()});
+  if(reduce)draw();else step();
+  document.addEventListener("visibilitychange",()=>{if(reduce)return;if(document.hidden)cancelAnimationFrame(raf);else{cancelAnimationFrame(raf);step()}});
+}
+xmasInit();
 })();
 </script>
 </body>
